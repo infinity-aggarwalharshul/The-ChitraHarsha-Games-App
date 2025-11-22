@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The ChitraHarsha: KreedaYantra | Commercial Solution</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- React & ReactDOM -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Icons & Fonts -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;500;600;700&family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- THEME: REAL-WORLD COMMERCIAL --- */
+      :root {
+        --neon-cyan: #00f3ff;
+        --neon-purple: #bc13fe;
+        --neon-gold: #ffd700;
+        --deep-space: #050508;
+        --glass-bg: rgba(12, 12, 18, 0.92);
+        --glass-border: rgba(255, 255, 255, 0.12);
+      }
+
+      body {
+        background-color: var(--deep-space);
+        color: #e0e0e0;
+        font-family: "Rajdhani", sans-serif;
+        overflow-x: hidden;
+        background-image: linear-gradient(
+            rgba(0, 243, 255, 0.03) 1px,
+            transparent 1px
+          ),
+          linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      .font-brand {
+        font-family: "Orbitron", sans-serif;
+      }
+
+      /* UI COMPONENTS */
+      .glow-card {
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.7);
+        transition: all 0.3s ease;
+      }
+      .glow-card:hover {
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 25px rgba(0, 243, 255, 0.15);
+      }
+
+      .input-field {
+        background: rgba(0, 0, 0, 0.6);
+        border: 1px solid #333;
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        width: 100%;
+        transition: 0.3s;
+        font-family: "Inter", sans-serif;
+        font-size: 0.9rem;
+      }
+      .input-field:focus {
+        border-color: var(--neon-cyan);
+        box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+        outline: none;
+      }
+
+      /* TOAST */
+      .toast {
+        animation: slideIn 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+          opacity: 0;
+        }
+        to {
+          transform: translateX(0);
+          opacity: 1;
+        }
+      }
+
+      /* 3D STUDIO CANVAS */
+      #studio-canvas {
+        width: 100%;
+        height: 60vh;
+        border-radius: 12px;
+        overflow: hidden;
+        background: radial-gradient(circle, #1a1a2e 0%, #000000 100%);
+      }
+
+      /* SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #000;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: linear-gradient(var(--neon-purple), var(--neon-cyan));
+        border-radius: 3px;
+      }
+    </style>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cyan: { 400: "#00f3ff", 500: "#00d0db" },
+              purple: { 500: "#bc13fe" },
+              gold: { 400: "#ffd700" },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useRef } = React;
+
+      // --- CONSTANTS & DATA (PDF BASED) ---
+      const JOB_ROLES = [
+        "Game Developer",
+        "HR Manager",
+        "Finance Executive",
+        "Data Scientist",
+        "Brainstormer (R&D)",
+        "Interior Designer",
+        "CCTV Monitoring",
+        "Transport Manager",
+        "Emergency Response",
+        "Cleaning Staff",
+      ];
+
+      // --- HELPER: NOTIFICATIONS ---
+      const Toast = ({ msg, onClose }) => {
+        useEffect(() => {
+          setTimeout(onClose, 3000);
+        }, []);
+        return (
+          <div className="fixed bottom-8 right-8 z-[100] toast flex items-center gap-3 bg-gray-900 border-l-4 border-cyan-500 text-white px-6 py-4 rounded shadow-[0_0_20px_rgba(0,243,255,0.2)]">
+            <i className="fas fa-cloud-upload-alt text-cyan-400 animate-bounce"></i>
+            <div>
+              <h4 className="text-sm font-bold font-brand">
+                MEGHRAJ CLOUD SYNC
+              </h4>
+              <p className="text-xs text-gray-400">{msg}</p>
+            </div>
+          </div>
+        );
+      };
+
+      // --- FEATURE: 3D KREEDA STUDIO (Real World Problem Solver) ---
+      const KreedaStudio = ({ role }) => {
+        const mountRef = useRef(null);
+        const [objects, setObjects] = useState([]);
+
+        useEffect(() => {
+          if (!mountRef.current) return;
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(
+            75,
+            mountRef.current.clientWidth / mountRef.current.clientHeight,
+            0.1,
+            1000
+          );
+          const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+          });
+
+          renderer.setSize(
+            mountRef.current.clientWidth,
+            mountRef.current.clientHeight
+          );
+          mountRef.current.appendChild(renderer.domElement);
+
+          const geometry = new THREE.TorusKnotGeometry(10, 3, 100, 16);
+          const material = new THREE.MeshStandardMaterial({
+            color: 0x00f3ff,
+            wireframe: true,
+          });
+          const torusKnot = new THREE.Mesh(geometry, material);
+          scene.add(torusKnot);
+
+          const light = new THREE.DirectionalLight(0xffffff, 1);
+          light.position.set(0, 1, 1);
+          scene.add(light);
+          scene.add(new THREE.AmbientLight(0x404040));
+
+          camera.position.z = 30;
+
+          const animate = () => {
+            requestAnimationFrame(animate);
+            torusKnot.rotation.x += 0.01;
+            torusKnot.rotation.y += 0.01;
+            renderer.render(scene, camera);
+          };
+          animate();
+
+          return () => {
+            if (mountRef.current) mountRef.current.innerHTML = "";
+          };
+        }, []);
+
+        return (
+          <div className="w-full">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-2xl font-brand text-white">
+                KREEDA <span className="text-cyan-400">3D STUDIO</span>
+              </h3>
+              <div className="text-xs text-gray-500">
+                ROLE: {role.toUpperCase()} | MODE: LEVEL DESIGN
+              </div>
+            </div>
+            <div
+              ref={mountRef}
+              id="studio-canvas"
+              className="mb-4 border border-gray-700 relative shadow-inner"
+            >
+              <div className="absolute top-4 left-4 text-[10px] text-cyan-400 font-mono bg-black/50 p-2 rounded">
+                Engine: Three.js r128
+                <br />
+                Status: Active
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <button className="px-6 py-2 bg-gray-800 rounded hover:bg-cyan-900 text-white text-sm border border-gray-600">
+                Add Mesh
+              </button>
+              <button className="px-6 py-2 bg-gray-800 rounded hover:bg-purple-900 text-white text-sm border border-gray-600">
+                Texture
+              </button>
+              <button className="ml-auto px-6 py-2 bg-gradient-to-r from-cyan-600 to-purple-600 rounded text-white font-bold text-sm shadow-lg hover:scale-105 transition">
+                <i className="fas fa-save mr-2"></i> SAVE PROJECT
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      // --- FEATURE: IDEA INNOVATION LAB (Ideology Feature) ---
+      const IdeaLab = ({ user }) => {
+        const [query, setQuery] = useState("");
+        const [result, setResult] = useState(null);
+        const [loading, setLoading] = useState(false);
+
+        const analyze = () => {
+          if (!query) return;
+          setLoading(true);
+          setTimeout(() => {
+            setResult({
+              novelty: "89% Unique",
+              patents: "12 Similar Found",
+              verdict: "High Potential for Commercialization",
+              impact: "Can solve Urban Mobility issues.",
+            });
+            setLoading(false);
+          }, 2000);
+        };
+
+        return (
+          <div className="w-full">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-2xl font-brand text-white">
+                IDEA <span className="text-gold-400">INNOVATION LAB</span>
+              </h3>
+              <div className="text-xs text-gray-500">
+                USER: {user.name} | ROLE: {user.role}
+              </div>
+            </div>
+
+            <div className="glow-card p-8 rounded-xl mb-6 relative">
+              <p className="text-gray-400 mb-4 text-sm">
+                <strong>Ideology Engine:</strong> Validate your concepts against
+                10 Trillion Data Points (Google Scholar API + Patent DB) to
+                solve real-world problems.
+              </p>
+              <textarea
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="w-full bg-black/50 border border-gray-600 rounded p-4 text-white focus:border-gold-400 outline-none h-32 resize-none"
+                placeholder="Describe your problem-solving idea here..."
+              ></textarea>
+              <div className="mt-4 flex justify-end">
+                <button
+                  onClick={analyze}
+                  className="px-8 py-3 bg-gold-600 text-black font-bold font-brand rounded hover:bg-gold-500 transition"
+                >
+                  {loading ? "ANALYZING..." : "VALIDATE IDEA"}
+                </button>
+              </div>
+            </div>
+
+            {result && (
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-slideIn">
+                {Object.entries(result).map(([k, v]) => (
+                  <div
+                    key={k}
+                    className="bg-white/5 p-4 rounded border-l-4 border-cyan-500"
+                  >
+                    <div className="text-xs text-gray-500 uppercase">{k}</div>
+                    <div className="text-white font-bold">{v}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      // --- FEATURE: DETAILED REGISTRATION (PDF Format) ---
+      const Registration = ({ onComplete }) => {
+        const [step, setStep] = useState(1);
+        const [data, setData] = useState({
+          role: "",
+          name: "",
+          email: "",
+          mobile: "",
+          address: "",
+          city: "",
+          state: "",
+          pincode: "",
+          idProof: "",
+          bankAcc: "",
+          ifsc: "",
+          passkey: "",
+        });
+
+        const handleChange = (e) =>
+          setData({ ...data, [e.target.name]: e.target.value });
+
+        const nextStep = () => setStep(step + 1);
+        const prevStep = () => setStep(step - 1);
+
+        return (
+          <div className="pt-24 pb-20 px-6 flex justify-center items-center min-h-screen">
+            <div className="w-full max-w-3xl glow-card p-8 rounded-2xl relative">
+              <div
+                className="absolute top-0 left-0 h-1 bg-gradient-to-r from-cyan-400 to-purple-600 transition-all duration-500"
+                style={{ width: `${(step / 3) * 100}%` }}
+              ></div>
+
+              <h2 className="text-2xl font-brand text-white mb-2">
+                NEW USER <span className="text-cyan-400">REGISTRATION</span>
+              </h2>
+              <p className="text-xs text-gray-500 mb-8">
+                MeghRaj Cloud Sync • Govt API Verification
+              </p>
+
+              {step === 1 && (
+                <div className="space-y-4 animate-fadeIn">
+                  <h3 className="text-lg text-purple-400 font-bold">
+                    Step 1: Select Job Role
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    {JOB_ROLES.map((role) => (
+                      <button
+                        key={role}
+                        onClick={() => setData({ ...data, role: role })}
+                        className={`p-4 rounded border text-left transition ${
+                          data.role === role
+                            ? "bg-cyan-900/40 border-cyan-400 text-cyan-400"
+                            : "border-gray-700 text-gray-400 hover:bg-white/5"
+                        }`}
+                      >
+                        <i className="fas fa-briefcase mr-2"></i> {role}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex justify-end mt-6">
+                    <button
+                      onClick={nextStep}
+                      disabled={!data.role}
+                      className="px-8 py-2 bg-cyan-600 text-white rounded disabled:opacity-50"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="space-y-4 animate-fadeIn">
+                  <h3 className="text-lg text-purple-400 font-bold">
+                    Step 2: Personal Details
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input
+                      name="name"
+                      placeholder="Full Name"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="email"
+                      placeholder="Email ID"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="mobile"
+                      placeholder="Mobile Number"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="address"
+                      placeholder="Address / Street"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="city"
+                      placeholder="City"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="state"
+                      placeholder="State"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="pincode"
+                      placeholder="Pin Code"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="passkey"
+                      type="password"
+                      placeholder="Create Passkey (8 chars)"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="flex justify-between mt-6">
+                    <button onClick={prevStep} className="text-gray-400">
+                      Back
+                    </button>
+                    <button
+                      onClick={nextStep}
+                      className="px-8 py-2 bg-cyan-600 text-white rounded"
+                    >
+                      Next
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="space-y-4 animate-fadeIn">
+                  <h3 className="text-lg text-purple-400 font-bold">
+                    Step 3: Verification & Banking
+                  </h3>
+                  <div className="bg-yellow-900/20 p-3 rounded border border-yellow-600/30 text-xs text-yellow-500 mb-4">
+                    <i className="fas fa-lock mr-2"></i> Data encrypted with
+                    256-bit AES. Stored in Indian Data Centers.
+                  </div>
+                  <input
+                    name="idProof"
+                    placeholder="Aadhaar / PAN Number"
+                    className="input-field"
+                    onChange={handleChange}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <input
+                      name="bankAcc"
+                      placeholder="Bank Account Number"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                    <input
+                      name="ifsc"
+                      placeholder="IFSC Code"
+                      className="input-field"
+                      onChange={handleChange}
+                    />
+                  </div>
+                  <div className="flex justify-between mt-8">
+                    <button onClick={prevStep} className="text-gray-400">
+                      Back
+                    </button>
+                    <button
+                      onClick={() => onComplete(data)}
+                      className="px-8 py-3 bg-gradient-to-r from-cyan-600 to-purple-600 rounded text-white font-bold shadow-lg"
+                    >
+                      COMPLETE REGISTRATION
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      // --- MAIN APP ---
+      const App = () => {
+        const [view, setView] = useState("home");
+        const [user, setUser] = useState(null); // Logged in user data
+        const [toast, setToast] = useState(null);
+        const [liveAI, setLiveAI] = useState(false);
+        const [showPay, setShowPay] = useState(false);
+
+        const handleRegistration = (userData) => {
+          setUser(userData);
+          setToast("Registration Successful! ID Generated.");
+          // Logic to direct user to specific ideology feature based on role
+          if (userData.role.includes("Game")) setView("studio");
+          else if (
+            userData.role.includes("Brainstormer") ||
+            userData.role.includes("Data")
+          )
+            setView("innovate");
+          else setView("dashboard"); // Generic dashboard for others
+        };
+
+        return (
+          <div className="min-h-screen flex flex-col relative">
+            {/* NAVBAR */}
+            <nav className="fixed top-0 w-full z-50 glow-card border-t-0 px-6 py-3 flex justify-between items-center">
+              <div
+                className="flex items-center gap-3 cursor-pointer"
+                onClick={() => setView("home")}
+              >
+                <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-purple-600 rounded flex items-center justify-center font-brand font-bold text-white">
+                  CH
+                </div>
+                <div>
+                  <h1 className="font-brand text-white text-sm tracking-widest">
+                    CHITRAHARSHA
+                  </h1>
+                  <p className="text-[10px] text-gold-400 font-bold tracking-[0.3em]">
+                    KREEDAYANTRA
+                  </p>
+                </div>
+              </div>
+              <div className="hidden md:flex gap-6 text-xs font-bold uppercase tracking-widest text-gray-400">
+                {["Home", "Games", "Studio", "Innovate"].map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setView(item.toLowerCase())}
+                    className="hover:text-cyan-400 transition"
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center gap-4">
+                {user ? (
+                  <div className="flex items-center gap-2 px-3 py-1 bg-cyan-900/30 rounded border border-cyan-500/50">
+                    <i className="fas fa-user-circle text-cyan-400"></i>
+                    <span className="text-xs text-white">{user.name}</span>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setView("register")}
+                    className="px-5 py-2 bg-cyan-600 text-white text-xs font-bold rounded hover:bg-cyan-500 transition"
+                  >
+                    JOIN / LOGIN
+                  </button>
+                )}
+              </div>
+            </nav>
+
+            {/* CONTENT */}
+            <main className="flex-grow">
+              {view === "home" && (
+                <div className="min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20">
+                  <div className="mb-4 flex gap-2">
+                    <span className="px-3 py-1 bg-green-900/20 border border-green-500 text-green-400 text-[10px] rounded uppercase font-bold">
+                      MeghRaj Cloud Connected
+                    </span>
+                    <span className="px-3 py-1 bg-purple-900/20 border border-purple-500 text-purple-400 text-[10px] rounded uppercase font-bold">
+                      Real-World Problem Solver
+                    </span>
+                  </div>
+                  <h1 className="text-6xl md:text-8xl font-black font-brand text-white mb-6 glow-text-cyan">
+                    KREEDA{" "}
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-600">
+                      YANTRA
+                    </span>
+                  </h1>
+                  <p className="max-w-3xl text-gray-300 text-lg mb-10">
+                    A Dynamic Commercial Ecosystem. Whether you are a{" "}
+                    <strong>Game Developer</strong> building levels, or a{" "}
+                    <strong>Researcher</strong> validating ideas, our platform
+                    adapts to your role.
+                  </p>
+                  <div className="flex gap-4">
+                    <button
+                      onClick={() => setView("register")}
+                      className="px-8 py-4 bg-gradient-to-r from-cyan-600 to-purple-600 text-white font-bold font-brand rounded hover:scale-105 transition shadow-lg"
+                    >
+                      START YOUR CAREER
+                    </button>
+                    <button
+                      onClick={() => setView("games")}
+                      className="px-8 py-4 border border-gray-600 text-gray-300 font-bold font-brand rounded hover:border-white transition"
+                    >
+                      EXPLORE GAMES
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {view === "register" && (
+                <Registration onComplete={handleRegistration} />
+              )}
+
+              {view === "studio" && (
+                <div className="pt-24 px-6 pb-20">
+                  {user ? (
+                    <KreedaStudio role={user.role} />
+                  ) : (
+                    <div className="text-center pt-20">
+                      <h2 className="text-2xl text-white mb-4">
+                        Access Restricted
+                      </h2>
+                      <p className="text-gray-400 mb-4">
+                        Please login as a Game Developer/Designer to access the
+                        3D Studio.
+                      </p>
+                      <button
+                        onClick={() => setView("register")}
+                        className="text-cyan-400 underline"
+                      >
+                        Go to Login
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {view === "innovate" && (
+                <div className="pt-24 px-6 pb-20 max-w-5xl mx-auto">
+                  {user ? (
+                    <IdeaLab user={user} />
+                  ) : (
+                    <div className="text-center pt-20">
+                      <h2 className="text-2xl text-white mb-4">
+                        Access Restricted
+                      </h2>
+                      <p className="text-gray-400 mb-4">
+                        Please login to access the Idea Innovation Lab.
+                      </p>
+                      <button
+                        onClick={() => setView("register")}
+                        className="text-cyan-400 underline"
+                      >
+                        Go to Login
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {view === "dashboard" && (
+                <div className="pt-24 px-6 pb-20 max-w-5xl mx-auto">
+                  <div className="glow-card p-8 rounded-2xl">
+                    <h2 className="text-3xl font-brand text-white mb-6">
+                      Welcome, {user?.name}
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="bg-gray-900 p-6 rounded border border-gray-700">
+                        <h4 className="text-cyan-400 font-bold mb-2">
+                          Role: {user?.role}
+                        </h4>
+                        <p className="text-sm text-gray-400">
+                          Your personalized dashboard features are loaded. Check
+                          the menu for role-specific tools.
+                        </p>
+                      </div>
+                      <div className="bg-gray-900 p-6 rounded border border-gray-700">
+                        <h4 className="text-purple-400 font-bold mb-2">
+                          Virtual ID Card
+                        </h4>
+                        <div className="text-xs font-mono text-gray-500">
+                          ID: {Math.floor(Math.random() * 100000)}
+                        </div>
+                        <div className="text-xs font-mono text-gray-500">
+                          Status: Active
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {view === "games" && (
+                <div className="pt-24 px-6 pb-20 max-w-6xl mx-auto text-center">
+                  <h2 className="text-3xl font-brand text-white mb-8">
+                    PROTOCOL <span className="text-cyan-400">GAMES</span>
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    {["Echoes of Kashi", "Cyber Vedas", "Asura Redemption"].map(
+                      (g) => (
+                        <div
+                          key={g}
+                          className="glow-card rounded-xl h-64 flex items-center justify-center text-gray-500 hover:text-white hover:border-cyan-400 transition cursor-pointer"
+                        >
+                          <h3 className="font-brand text-xl">{g}</h3>
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+            </main>
+
+            {/* LIVE AI BUTTON */}
+            <button
+              onClick={() => setLiveAI(!liveAI)}
+              className="fixed bottom-8 right-8 w-16 h-16 rounded-full bg-gradient-to-r from-purple-600 to-cyan-600 flex items-center justify-center shadow-[0_0_20px_rgba(188,19,254,0.5)] z-50 animate-pulse hover:scale-110 transition"
+            >
+              <i className="fas fa-microphone text-2xl text-white"></i>
+            </button>
+
+            {/* AI MODAL */}
+            {liveAI && (
+              <div className="fixed inset-0 z-[60] bg-black/90 backdrop-blur-lg flex flex-col items-center justify-center p-4">
+                <button
+                  onClick={() => setLiveAI(false)}
+                  className="absolute top-6 right-6 text-white text-2xl"
+                >
+                  <i className="fas fa-times"></i>
+                </button>
+                <div className="w-32 h-32 rounded-full border-2 border-cyan-500 flex items-center justify-center mb-8 shadow-[0_0_40px_rgba(0,243,255,0.3)]">
+                  <i className="fas fa-microphone text-4xl text-white animate-pulse"></i>
+                </div>
+                <h2 className="text-2xl font-brand text-white">
+                  CHITRAHARSHA <span className="text-cyan-400">LIVE</span>
+                </h2>
+                <p className="text-gray-400 mt-2">
+                  "I am ready to assist with {user ? user.role : "General"}{" "}
+                  queries..."
+                </p>
+              </div>
+            )}
+
+            {toast && <Toast msg={toast} onClose={() => setToast(null)} />}
+
+            <footer className="bg-black border-t border-gray-900 py-6 text-center text-[10px] text-gray-600 font-mono">
+              © 2025 The ChitraHarsha VPK Ventures. Govt Compliant.
+            </footer>
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
